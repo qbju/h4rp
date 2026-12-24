@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 
-var argv    = require('minimist')(process.argv.slice(2))
+var argv    = require('minimist')(process.argv.slice(2), {
+  // flags that take no value, so they don't swallow the path that follows
+  boolean: ['silent', 's', 'reload', 'r', 'help', 'h', 'version', 'v', 'deny-symlinks']
+})
 var pkg     = require("../package.json")
 var colors  = require("@colors/colors")
 var path    = require("path")
@@ -97,8 +100,10 @@ if (argv["_"].length === 1){
   argv.log        = !(argv.silent || argv.s)
   var projectPath = path.resolve(process.cwd(), argv["_"][0])
   var host        = argv.host || argv.H || '0.0.0.0'
-  var port        = argv.port || 9000
+  var port        = argv.port || argv.p || 9000
   
+  if (!argv['deny-symlinks']) delete argv['deny-symlinks']
+
   var server      = harp.server(projectPath, argv)
 
   server.listen(port, host, function(error){
