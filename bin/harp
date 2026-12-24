@@ -29,7 +29,7 @@ var help = function(){
   log()
   log("OPTIONS".grey)
   log("  -p, --port                      " +"9000".blue +"            server port to listen on")
-  log("  -h, --host                      " +"0.0.0.0".blue +"         server host to answer to")
+  log("  -H, --host                      " +"0.0.0.0".blue +"         server host to answer to")
   log("  -s, --silent                    " +"false".grey +"           supresses logs")
   // log("  -c, --cache                     " +"false".blue +"           server memory cache")
   // log("  -t, --pretty                    " +"false".blue +"           server/compile keep whitespace")
@@ -94,7 +94,7 @@ if (argv["_"].length === 1){
   
   argv.log        = !(argv.silent || argv.s)
   var projectPath = path.resolve(process.cwd(), argv["_"][0])
-  var host        = argv.host || '0.0.0.0'
+  var host        = argv.host || argv.H || '0.0.0.0'
   var port        = argv.port || 9000
   
   var server      = harp.server(projectPath, argv)

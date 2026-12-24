@@ -19,14 +19,27 @@ describe("security", function(){
   })
 
   it("should not serve file starting with underscore", function(done){
-    axios.get('http://localhost:8101/_secret.txt').catch(function(e){
+    axios.get('http://localhost:8101/_secret.txt').then(function(r){
+      done(new Error("expected 404, got " + r.status))
+    }).catch(function(e){
       e.response.status.should.eql(404)
       done()
     })
   })
 
   it("should not serve file starting with encoded underscore", function(done){
-    axios.get('http://localhost:8101/%5fsecret.txt').catch(function(e){
+    axios.get('http://localhost:8101/%5fsecret.txt').then(function(r){
+      done(new Error("expected 404, got " + r.status))
+    }).catch(function(e){
+      e.response.status.should.eql(404)
+      done()
+    })
+  })
+
+  it("should not serve file starting with uppercase encoded underscore", function(done){
+    axios.get('http://localhost:8101/%5Fsecret.txt').then(function(r){
+      done(new Error("expected 404, got " + r.status))
+    }).catch(function(e){
       e.response.status.should.eql(404)
       done()
     })
