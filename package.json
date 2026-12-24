@@ -75,7 +75,7 @@
   "scripts": {
     "preversion": "npm test && npm run test:smoke",
     "version": "npm publish",
-    "prepare": "git config core.hooksPath ./hooks",
+    "prepare": "node -e \"if (require('fs').existsSync('.git')) require('child_process').execSync('git config core.hooksPath ./hooks', { stdio: 'inherit' })\"",
     "test": "mocha --reporter spec -t 4000",
     "test:smoke": "node scripts/smoke.js",
     "test:fallbacks": "mocha test/fallbacks.js -t 3000",
