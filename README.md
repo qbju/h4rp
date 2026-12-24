@@ -1,139 +1,135 @@
 # Harp
 
-> zero-configuration web server with built in pre-processing
+> Zero-configuration web server, generator, and bundler with built-in preprocessing.
 
-### What is Harp?
+## What is Harp?
 
-Harp is a static web server that also serves Jade, Markdown, EJS, Less, Stylus, Sass, and CoffeeScript **as** HTML, CSS, and JavaScript without any configuration. It supports the beloved layout/partial paradigm and it has flexible metadata and global objects for traversing the file system and injecting custom data into templates. Optionally, Harp can also compile your project down to static assets for hosting behind any valid HTTP server.
+Harp serves a web project locally with clean URLs and can compile it into static HTML, CSS, and JavaScript for deployment to any static host. Templates, stylesheets, and scripts are processed without a project-specific build configuration. Harp also supports layouts, partials, metadata, and global data objects.
 
-### Why?
+The development server can optionally reload pages when files change. TypeScript and Sass are compiled as JavaScript and CSS assets, with inline source maps available during development.
 
-Pre-compilers are becoming extremely powerful and shipping front-ends as static assets has many upsides. It's simple, it's easy to maintain, it's low risk, easy to scale, and requires low cognitive overhead. I wanted a lightweight web server that was powerful enough for me to abandon web frameworks for dead simple front-end publishing.
+## Features
 
-### Features
+- Zero-configuration local development server
+- Clean URLs and intelligent path redirects
+- Built-in preprocessing for templates, stylesheets, and scripts
+- Layout and partial support
+- Optional Server-Sent Events (SSE) live reload
+- Inline source maps in development, with a CLI option to disable them
+- Compile projects to static assets for deployment
 
-- easy installation, easy to use
-- fast and lightweight
-- robust (clean urls, intelligent path redirects)
-- built in pre-processing
-- first-class layout and partial support
-- built in LRU caching in production mode
-- can export assets to HTML/CSS/JS
-- does not require a build steps or grunt task
-- fun to use
+## Supported preprocessors
 
-### Supported Pre-Processors
+| Source files | Output | Notes |
+| --- | --- | --- |
+| `.ejs`, `.jade`, `.md` | `.html` | Markdown output is unsanitized. |
+| `.sass`, `.scss` | `.css` | Sass and SCSS are compiled with Dart Sass. |
+| `.less`, `.styl` | `.css` | |
+| `.coffee`, `.cjs`, `.jsx` | `.js` | |
+| `.ts`, `.tsx`, `.mts`, `.cts` | `.js` | TypeScript entry points are bundled. |
 
-- [EJS](https://ejs.co/)
-- [Jade](http://jade-lang.com/)
-- [Markdown](http://daringfireball.net/projects/markdown/) (Unsanitized)
-- [Sass (SCSS)](http://sass-lang.com/)
-- [Sass](http://sass-lang.com/)
+## Requirements
 
-### Resources
+- Node.js `>=20.19.0`, or
+- Bun `>=1.0.0`
 
-- **Server Documentation** - [harp.rip/docs/](http://harp.rip/docs/)
-- **Source Code** - [github.com/sintaxi/harp](https://github.com/sintaxi/harp)
+## Installation
 
-Authored and maintained by [@sintaxi](http://twitter.com/sintaxi).
-
----
-
-### Installation
-
-    sudo npm install -g harp
-
-### Quick Start
-
-Start Harp server by pointing oit
-
-    mkdir ./public
-    harp  ./public
-
-Your Harp application is now running at [http://localhost:9000](http://localhost:9000)
-You can now fill your project with ejs, jade, md, sass, scss files to be processed autmatically.
-
-Compile your project...
-
-    harp ./public ./build
-
-Yor dist folder is now ready to be published at a static host such as [Surge.sh](https://surge.sh)
-
----
-
-## Documentation
-
-Harp can be used as a library or as a command line utility.
-
-### CLI Usage
-
-```
- 
-  Harp 〜 Static Web Server v0.46.0
-
-  USAGE
-    harp <source>                                   serves project locally
-    harp <source> <build>                           compiles for static host
-
-  OPTIONS
-    -p, --port                      9000            server port to listen on
-    -h, --host                      0.0.0.0         server host to answer to
-    -s, --silent                    false           supresses logs
-    -h, --help                                      outputs this help message
-    -v, --version                                   outputs version of harp
-
- ╭───────────────────────────────────────────────────────────────────────────────╮
- │                                                                               │
- │  PROCESSING                          DATA                                     │
- │    .ejs  ->  .html                     _data.json  -  directory data          │
- │    .jade ->  .html                     _data.js    -  dynamic build data      │
- │    .md   ->  .html                                                            │
- │    .sass ->  .css                    GENERATION                               │
- │    .scss ->  .css                      partial("_path/to/partial", {          │
- │    .cjs  ->  .js                         "title": "Hello World"               │
- │    .jsx  ->  .js                       })                                     │
- │                                                                               │
- ╰───────────────────────────────────────────────────────────────────────────────╯
-
+```sh
+npm install --global harp
 ```
 
-### Lib Usage
+## Quick start
 
-You may also use harp as a node library for compiling or running as a server.
+Create a public folder and an index page, then start Harp with live reload:
 
-Serve up a harp application...
+```sh
+mkdir -p public
+echo '<h1>Hello, Harp!</h1>' > public/index.html
+harp ./public --reload
+```
+
+Open [http://localhost:9000](http://localhost:9000). Harp serves the project on port `9000` by default. With `--reload`, it adds a small SSE client to HTML responses and reloads the page when project files change.
+
+To compile the project for a static host:
+
+```sh
+harp ./public ./build
+```
+
+The generated files in `./build` can be deployed to any static file host, such as [Surge](https://surge.sh).
+
+## CLI options
+
+```text
+harp <source> [<build>]
+
+-p, --port PORT       Server port (default: 9000)
+-H, --host HOST       Server host (default: 0.0.0.0)
+-s, --silent          Suppress logs
+-r, --reload          Enable SSE live reload
+    --no-sourcemap    Disable inline source maps
+-h, --help            Show help
+-v, --version         Show the Harp version
+```
+
+Inline source maps are enabled by default for development requests. Use `--no-sourcemap` to turn them off.
+
+## Use Harp as a library
+
+### Run a development server
 
 ```js
-var harp = require("harp")
-harp.server(projectPath [,args])
-server.listen(port, host)
+const path = require("path");
+const harp = require("harp");
+
+const projectPath = path.resolve(__dirname, "public");
+const app = harp.server(projectPath, {
+  reload: true,
+  sourceMap: true
+});
+
+app.listen(9000, "0.0.0.0");
 ```
 
-**Or** compile harp application
+Set `sourceMap: false` to disable inline source maps. The server also accepts the `sourcemap` spelling.
+
+### Compile a project
 
 ```js
-var harp = require("harp")
-harp.compile(projectPath [,outputPath] [, callback])
+const path = require("path");
+const harp = require("harp");
+
+const projectPath = path.resolve(__dirname, "public");
+const outputPath = path.resolve(__dirname, "build");
+
+harp.compile(projectPath, outputPath, { log: true }, (error) => {
+  if (error) throw error;
+  console.log("Build complete");
+});
 ```
 
-**Or** use as Connect/ExpressJS middleware
+### Mount in Express
 
 ```js
+const path = require("path");
+const express = require("express");
+const harp = require("harp");
 
+const app = express();
+const publicDir = path.join(__dirname, "public");
+
+app.use(express.static(publicDir));
+app.use(harp.mount(publicDir));
+app.listen(3000);
 ```
 
-```js 
-// Express
-var express = require("express");
-var harp = require("harp");
-var app = express();
+## Resources
 
-app.use(express.static(__dirname + "/public"));
-app.use(harp.mount(__dirname + "/public"));
+- **Documentation:** [harp.rip/docs](http://harp.rip/docs/)
+- **Source code:** [github.com/qbju/h4rp](https://github.com/qbju/h4rp)
 
-app.listen(port, host)
-```
-
+Originally authored by [@sintaxi](https://twitter.com/sintaxi).
 
 ## License
 
