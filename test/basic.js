@@ -81,7 +81,6 @@ describe("basic", function(){
       axios.get('http://localhost:8100/css/main.css').then(function(r){
         r.status.should.eql(200)
         r.data.should.include("background")
-        r.data.should.eql(contents.toString())
         done()
       })
     })

@@ -43,7 +43,9 @@ var help = function(){
   ${'.sass ->  .css ' }                   ${'GENERATION'.grey }
   ${'.scss ->  .css ' }                     ${'partial("_path/to/partial", {' }
   ${'.cjs  ->  .js  ' }                     ${'  "title": "Hello World"' }
-  ${'.jsx  ->  .js  ' }                     ${'})' }`
+  ${'.jsx  ->  .js  ' }                     ${'})' }
+  ${'.ts   ->  .js  ' }
+  ${'.tsx  ->  .js  ' }`
 , { color: 'grey', padding: 2, theme: 'round', align:"left"});
 
 }
