@@ -31,6 +31,8 @@ var help = function(){
   log("  -p, --port                      " +"9000".blue +"            server port to listen on")
   log("  -H, --host                      " +"0.0.0.0".blue +"         server host to answer to")
   log("  -s, --silent                    " +"false".grey +"           supresses logs")
+  log("  -r, --reload                    " +"false".grey +"           enables SSE live reload")
+  log("      --no-sourcemap              " +"false".grey +"           disables inline source maps")
   // log("  -c, --cache                     " +"false".blue +"           server memory cache")
   // log("  -t, --pretty                    " +"false".blue +"           server/compile keep whitespace")
   log("  -h, --help                                      outputs this help message")
