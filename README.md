@@ -83,7 +83,8 @@ Inline source maps are enabled by default for development requests. Use `--no-so
 
 ## Safety defaults
 
-- **Build directory.** The build directory is emptied before every build, so h4rp only does that to a directory that is empty, new, or was built by h4rp before (it leaves a `.h4rp-build` marker). Anything else stops the build with an error; pass `--clean` only for a directory whose contents may be deleted.
+- **Build directory.** The build directory is emptied before every build, so h4rp only does that to a directory that is empty, new, or was built by h4rp before (it leaves a `.h4rp-build` marker). Anything else stops the build with an error; pass `--clean` only for a directory whose contents may be deleted. The build is written to a temporary directory first and moved into place only when it succeeds, so a failed build keeps the previous output.
+- **One source per output.** When several files would build the same output (`index.jade` and `index.md`, or `index.html` and `index.md`), the build uses the one the development server serves (a static file first, then the template order `.jade`, `.ejs`, `.md`, `.pug`, `.dj`) and skips the rest with a note.
 - **Local only.** The server listens on `127.0.0.1`. Pass `-H 0.0.0.0` to open it to your network.
 - **Hidden files.** Dotfiles and dot-directories (`.env`, `.DS_Store`, …) are never served (404) or copied into a build. `.well-known/` is the exception.
 - **Symlinks.** A symlink that resolves outside the project is not served (404) or copied. Use `--follow-symlinks` to allow it, or `--deny-symlinks` to refuse all symlinks.
@@ -128,7 +129,7 @@ Every page whose data has `tags` joins one collection per tag. `collections.all`
 <% }) %>
 ```
 
-Each item has `url`, `path`, `slug`, `date`, `title`, and `data` (the page's full data).
+Each item has `url`, `path`, `slug`, `date`, `title`, and `data` (the page's full data). `item.data.date` is the text as written (`2026-01-05`); `item.date` is the parsed `Date` for sorting and formatting (`item.date.toISOString().slice(0, 10)`). Front matter dates are never turned into `Date` objects, so `<%= item.data.date %>` prints what you wrote.
 
 ## Pagination
 

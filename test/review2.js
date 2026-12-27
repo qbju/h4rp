@@ -120,7 +120,7 @@ describe("review round 2", function(){
       server = harp.multihost(root, { port: 8343 }, done)
     })
 
-    after(function(){ fs.rmSync(root, { recursive: true, force: true }) })
+    after(function(done){ fs.rmSync(root, { recursive: true, force: true }); server.close(function(){ done() }) })
 
     it("does not serve a link that points outside the project", function(){
       var host = { Host: "proj.lvh.me:8343" }
