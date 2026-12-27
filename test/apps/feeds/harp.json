@@ -1,0 +1,6 @@
+{
+  "url": "https://example.com/",
+  "sitemap": true,
+  "feed": { "collection": "post", "title": "Example & Co", "description": "Posts", "limit": 2, "language": "ja" },
+  "globals": {}
+}

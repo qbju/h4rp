@@ -133,6 +133,27 @@ pagination:
 
 Page 1 keeps the page's own URL; page N is served and compiled at `<url>/page/N/` (for `blog/index.ejs`: `/blog/page/2/`). `pagination` also has `pageNumber`, `pageCount`, `total`, `size`, `pages` (`[{ number, url }]`), `first`, `last`, and `previous`.
 
+## Sitemap and RSS feed (optional)
+
+Turn them on in `harp.json`. Both are generated in the development server and in `harp <source> <build>`; a file of the same name in your project always wins.
+
+```json
+{
+  "url": "https://example.com",
+  "sitemap": true,
+  "feed": {
+    "collection": "post",
+    "title": "My blog",
+    "description": "Notes",
+    "limit": 20
+  }
+}
+```
+
+- `sitemap.xml` lists every HTML page (paginated pages included) with absolute clean URLs. `404`/`200` pages, `draft: true`, and pages with `sitemap: false` are left out; `lastmod` comes from `updated` or `date`.
+- `feed.xml` is RSS 2.0 built from a collection (default `all`), newest first. Each item uses the page's `title`, `date`, and `description` (or `summary`).
+- Both accept `"path"` to change the file name (e.g. `"feed": { "path": "rss.xml" }`). `url` is required to compile; the development server falls back to the request host.
+
 ## WebAssembly
 
 WebAssembly sources use Harp's alternate-extension convention: `name.wasm.<lang>` compiles to `name.wasm` (and a plain `name.wat` works too). Sources are never served or copied, and `.wasm` responses are sent as `application/wasm`.
