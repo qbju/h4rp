@@ -26,8 +26,8 @@ The development server can optionally reload pages when files change. TypeScript
 | --- | --- | --- |
 | `.ejs`, `.jade`, `.pug`, `.md`, `.dj` | `.html` | Markdown and [Djot](https://djot.net) output is unsanitized. |
 | `.sass`, `.scss` | `.css` | Sass and SCSS are compiled with Dart Sass. |
-| `.less`, `.styl` | `.css` | |
-| `.coffee`, `.cjs`, `.jsx` | `.js` | |
+| `.less`, `.styl` | `.css` | Install `less` / `stylus` in your project (`npm i -D less`). |
+| `.coffee`, `.cjs`, `.jsx` | `.js` | `.coffee` needs `coffeescript` in your project. |
 | `.ts`, `.tsx`, `.mts`, `.cts` | `.js` | TypeScript entry points are bundled. |
 | `.wat`, `.wasm.<lang>` | `.wasm` | See [WebAssembly](#webassembly). |
 
@@ -68,15 +68,28 @@ The generated files in `./build` can be deployed to any static file host, such a
 harp <source> [<build>]
 
 -p, --port PORT       Server port (default: 9000)
--H, --host HOST       Server host (default: 0.0.0.0)
+-H, --host HOST       Server host (default: 127.0.0.1; use 0.0.0.0 to share on your network)
 -s, --silent          Suppress logs
 -r, --reload          Enable SSE live reload
     --no-sourcemap    Disable inline source maps
+    --follow-symlinks Serve and copy symlinks that point outside the project
+    --deny-symlinks   Refuse every symlink (403)
+    --clean           Allow emptying a build directory h4rp did not create
 -h, --help            Show help
 -v, --version         Show the Harp version
 ```
 
 Inline source maps are enabled by default for development requests. Use `--no-sourcemap` to turn them off.
+
+## Safety defaults
+
+- **Build directory.** The build directory is emptied before every build, so h4rp only does that to a directory that is empty, new, or was built by h4rp before (it leaves a `.h4rp-build` marker). Anything else stops the build with an error; pass `--clean` only for a directory whose contents may be deleted.
+- **Local only.** The server listens on `127.0.0.1`. Pass `-H 0.0.0.0` to open it to your network.
+- **Hidden files.** Dotfiles and dot-directories (`.env`, `.DS_Store`, …) are never served (404) or copied into a build. `.well-known/` is the exception.
+- **Symlinks.** A symlink that resolves outside the project is not served (404) or copied. Use `--follow-symlinks` to allow it, or `--deny-symlinks` to refuse all symlinks.
+- **Sources.** Template, stylesheet, script, and WebAssembly sources and `_` files are never served.
+- **Not a sanitizer.** Markdown and Djot output keeps raw HTML (including `<script>`), so only build content you trust.
+- **No type checking.** TypeScript is transpiled, not type-checked. Run `tsc --noEmit` alongside h4rp to catch type errors.
 
 ## Front matter
 
@@ -189,7 +202,7 @@ const app = harp.server(projectPath, {
   sourceMap: true
 });
 
-app.listen(9000, "0.0.0.0");
+app.listen(9000, "127.0.0.1");
 ```
 
 Set `sourceMap: false` to disable inline source maps. The server also accepts the `sourcemap` spelling.
@@ -219,10 +232,13 @@ const harp = require("harp");
 const app = express();
 const publicDir = path.join(__dirname, "public");
 
-app.use(express.static(publicDir));
+// harp.mount serves static files too, so do not add express.static for the
+// same directory: it would expose `_data.json`, layouts, and sources.
 app.use(harp.mount(publicDir));
-app.listen(3000);
+app.listen(3000, "127.0.0.1");
 ```
+
+`harp.mount` passes private and source paths (`_*`, dotfiles, `.jade`, `.ts`, …) on to the next middleware untouched, so never put another static server for the same directory after it either. Options are the third argument: `harp.mount("/docs", publicDir, { "follow-symlinks": false })`.
 
 ## Resources
 

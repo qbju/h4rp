@@ -2,7 +2,7 @@
 
 var argv    = require('minimist')(process.argv.slice(2), {
   // flags that take no value, so they don't swallow the path that follows
-  boolean: ['silent', 's', 'reload', 'r', 'help', 'h', 'version', 'v', 'deny-symlinks']
+  boolean: ['silent', 's', 'reload', 'r', 'help', 'h', 'version', 'v', 'deny-symlinks', 'follow-symlinks', 'clean']
 })
 var pkg     = require("../package.json")
 var colors  = require("@colors/colors")
@@ -32,10 +32,13 @@ var help = function(){
   log()
   log("OPTIONS".grey)
   log("  -p, --port                      " +"9000".blue +"            server port to listen on")
-  log("  -H, --host                      " +"0.0.0.0".blue +"         server host to answer to")
+  log("  -H, --host                      " +"127.0.0.1".blue +"       server host (0.0.0.0 to share on your network)")
   log("  -s, --silent                    " +"false".grey +"           supresses logs")
   log("  -r, --reload                    " +"false".grey +"           enables SSE live reload")
   log("      --no-sourcemap              " +"false".grey +"           disables inline source maps")
+  log("      --follow-symlinks           " +"false".grey +"           serve/copy symlinks pointing outside the project")
+  log("      --deny-symlinks             " +"false".grey +"           refuse every symlink (403)")
+  log("      --clean                     " +"false".grey +"           allow emptying a non-h4rp build directory")
   // log("  -c, --cache                     " +"false".blue +"           server memory cache")
   // log("  -t, --pretty                    " +"false".blue +"           server/compile keep whitespace")
   log("  -h, --help                                      outputs this help message")
@@ -99,10 +102,11 @@ if (argv["_"].length === 1){
   
   argv.log        = !(argv.silent || argv.s)
   var projectPath = path.resolve(process.cwd(), argv["_"][0])
-  var host        = argv.host || argv.H || '0.0.0.0'
+  var host        = String(argv.host || argv.H || '127.0.0.1')
   var port        = argv.port || argv.p || 9000
   
   if (!argv['deny-symlinks']) delete argv['deny-symlinks']
+  if (!argv['follow-symlinks']) delete argv['follow-symlinks']
 
   var server      = harp.server(projectPath, argv)
 
@@ -111,9 +115,16 @@ if (argv["_"].length === 1){
 
     var serverReady = process.hrtime(serverStart)
 
+    var shown = (host === '127.0.0.1' || host === 'localhost' || host === '::1')
+      ? 'http://localhost:' + port + "/"
+      : 'http://' + (host.indexOf(':') !== -1 ? '[' + host + ']' : host) + ':' + port + "/"
+    var exposed = (host === '0.0.0.0' || host === '::')
+      ? "\n" + "listening on all network interfaces".yellow
+      : ""
+
     box(
     `${ 'Harp'.blue } ${ ('v' + pkg.version).grey}                                        
-${ ('http://localhost:' + port + "/").underline.cyan }
+${ shown.underline.cyan }${ exposed }
 ${ duration(serverReady).grey }`, { align: "left", color: "grey", padding: 3 })
 
   })
