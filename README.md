@@ -13,7 +13,9 @@ The development server can optionally reload pages when files change. TypeScript
 - Zero-configuration local development server
 - Clean URLs and intelligent path redirects
 - Built-in preprocessing for templates, stylesheets, and scripts
-- Layout and partial support
+- Layout and partial support, with nested layouts
+- YAML front matter in `.md`, `.ejs`, and `.jade` files
+- Tag-based collections and pagination
 - Optional Server-Sent Events (SSE) live reload
 - Inline source maps in development, with a CLI option to disable them
 - Compile projects to static assets for deployment
@@ -74,6 +76,61 @@ harp <source> [<build>]
 ```
 
 Inline source maps are enabled by default for development requests. Use `--no-sourcemap` to turn them off.
+
+## Front matter
+
+Templates (`.md`, `.ejs`, `.jade`) can start with a YAML block. Its values work exactly like that page's entry in `_data.json` (front matter wins when both set a key): they are locals in the page and its layout, they appear under `public`, and `layout` picks the layout.
+
+```md
+---
+title: Hello
+date: 2026-12-27
+tags: [post]
+layout: _post      # relative to the page; `false` for no layout
+---
+# Hello
+```
+
+## Nested layouts
+
+A layout can wrap itself in another layout by naming it in its own front matter. The path is relative to the layout file.
+
+```ejs
+---
+layout: ../_layout
+---
+<article class="post"><%- yield %></article>
+```
+
+Cycles (a layout that ends up wrapping itself) are reported as an error.
+
+## Collections
+
+Every page whose data has `tags` joins one collection per tag. `collections.all` holds every page that has data. Pages with `draft: true` are left out. Items are sorted newest first by `date`.
+
+```ejs
+<% collections.post.forEach(function(item){ %>
+  <a href="<%= item.url %>"><%= item.title %></a> <%= item.data.date %>
+<% }) %>
+```
+
+Each item has `url`, `path`, `slug`, `date`, `title`, and `data` (the page's full data).
+
+## Pagination
+
+Give a page `pagination` to render it once per chunk of a list. `data` is a dotted path into the template locals (for example `collections.post` or `public.articles._data`).
+
+```ejs
+---
+pagination:
+  data: collections.post
+  size: 10
+---
+<% pagination.items.forEach(function(item){ %> ... <% }) %>
+<% if (pagination.next) { %><a href="<%= pagination.next %>">Older</a><% } %>
+```
+
+Page 1 keeps the page's own URL; page N is served and compiled at `<url>/page/N/` (for `blog/index.ejs`: `/blog/page/2/`). `pagination` also has `pageNumber`, `pageCount`, `total`, `size`, `pages` (`[{ number, url }]`), `first`, `last`, and `previous`.
 
 ## Use Harp as a library
 

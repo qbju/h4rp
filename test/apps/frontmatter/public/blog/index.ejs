@@ -1,0 +1,13 @@
+---
+title: Blog
+pagination:
+  data: collections.post
+  size: 2
+---
+<h1>page <%= pagination.pageNumber %>/<%= pagination.pageCount %> total <%= pagination.total %></h1>
+<ul>
+<% pagination.items.forEach(function(item){ %>
+<li><a href="<%= item.url %>"><%= item.title %></a> <%= item.data.author || "" %></li>
+<% }) %>
+</ul>
+<p>prev=<%= pagination.previous %> next=<%= pagination.next %></p>

@@ -1,0 +1,5 @@
+---
+title: Tags
+---
+<p id="tags"><%= Object.keys(collections).sort().join(",") %></p>
+<p id="featured"><%= collections.featured.map(function(i){ return i.url }).join(",") %></p>
