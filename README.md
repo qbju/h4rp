@@ -79,7 +79,7 @@ Inline source maps are enabled by default for development requests. Use `--no-so
 
 ## Front matter
 
-Templates (`.md`, `.ejs`, `.jade`) can start with a YAML block. Its values work exactly like that page's entry in `_data.json` (front matter wins when both set a key): they are locals in the page and its layout, they appear under `public`, and `layout` picks the layout.
+Templates (`.md`, `.ejs`, `.jade`) can start with a YAML block. Its values work exactly like that page's entry in `_data.json` (when both set a key, `_data.json` wins): they are locals in the page and its layout, they appear under `public`, and `layout` picks the layout.
 
 ```md
 ---

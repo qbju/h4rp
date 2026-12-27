@@ -34,9 +34,10 @@ describe("front matter, nested layouts, collections and pagination", function(){
       html.should.containEql("<h1>Hello 2</h1>")
     })
 
-    it("overrides _data.json values but keeps the others", function(){
-      read("blog/page/3/index.html").should.containEql("Post 1</a> noh")
-      read("blog/posts/post-1.html").should.containEql("<title>Post 1</title>")
+    it("lets _data.json win over front matter and merges the rest", function(){
+      read("blog/page/3/index.html").should.containEql("Old title</a> noh")
+      read("blog/posts/post-1.html").should.containEql("<title>Old title</title>")
+      read("blog/posts/post-1.html").should.containEql("<h1>Hello 1</h1>")
     })
 
     it("can turn the layout off", function(){
@@ -91,7 +92,7 @@ describe("front matter, nested layouts, collections and pagination", function(){
       p2.should.containEql("Post 3")
       p2.should.containEql("prev=/blog/ next=/blog/page/3/")
       var p3 = read("blog/page/3/index.html")
-      p3.should.containEql("Post 1")
+      p3.should.containEql("Old title")
       p3.should.containEql("next=</p>")
       fs.existsSync(path.join(outputPath, "blog/page/4/index.html")).should.be.false
       fs.existsSync(path.join(outputPath, "blog/page/1/index.html")).should.be.false
