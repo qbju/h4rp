@@ -47,6 +47,7 @@
   },
   "dependencies": {
     "@colors/colors": "1.5.0",
+    "@djot/djot": "0.3.2",
     "async": "3.2.6",
     "basic-auth": "2.0.1",
     "connect": "3.7.0",
@@ -63,14 +64,17 @@
     "on-finished": "^2.4.1",
     "parseurl": "1.3.3",
     "pause": "0.1.0",
+    "pug": "3.0.4",
     "sass": "1.101.0",
-    "send": "1.2.1"
+    "send": "1.2.1",
+    "wabt": "1.0.39"
   },
   "overrides": {
     "diff": "^8.0.3",
     "serialize-javascript": "^7.0.7"
   },
   "devDependencies": {
+    "assemblyscript": "0.28.21",
     "axios": "1.18.1",
     "mocha": "11.7.6",
     "should": "3.3.2"

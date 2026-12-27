@@ -24,11 +24,12 @@ The development server can optionally reload pages when files change. TypeScript
 
 | Source files | Output | Notes |
 | --- | --- | --- |
-| `.ejs`, `.jade`, `.md` | `.html` | Markdown output is unsanitized. |
+| `.ejs`, `.jade`, `.pug`, `.md`, `.dj` | `.html` | Markdown and [Djot](https://djot.net) output is unsanitized. |
 | `.sass`, `.scss` | `.css` | Sass and SCSS are compiled with Dart Sass. |
 | `.less`, `.styl` | `.css` | |
 | `.coffee`, `.cjs`, `.jsx` | `.js` | |
 | `.ts`, `.tsx`, `.mts`, `.cts` | `.js` | TypeScript entry points are bundled. |
+| `.wat`, `.wasm.<lang>` | `.wasm` | See [WebAssembly](#webassembly). |
 
 ## Requirements
 
@@ -131,6 +132,27 @@ pagination:
 ```
 
 Page 1 keeps the page's own URL; page N is served and compiled at `<url>/page/N/` (for `blog/index.ejs`: `/blog/page/2/`). `pagination` also has `pageNumber`, `pageCount`, `total`, `size`, `pages` (`[{ number, url }]`), `first`, `last`, and `previous`.
+
+## WebAssembly
+
+WebAssembly sources use Harp's alternate-extension convention: `name.wasm.<lang>` compiles to `name.wasm` (and a plain `name.wat` works too). Sources are never served or copied, and `.wasm` responses are sent as `application/wasm`.
+
+| Source | Language | Needs |
+| --- | --- | --- |
+| `.wat`, `.wasm.wat` | WebAssembly text | nothing (built in) |
+| `.wasm.ts` | AssemblyScript | `npm i -D assemblyscript` in your project |
+| `.wasm.zig` | Zig | `zig` on `PATH` |
+| `.wasm.rs` | Rust (single file, `#[no_mangle] pub extern "C" fn`) | `rustc` with the `wasm32-unknown-unknown` target |
+| `.wasm.go` | TinyGo (`//go:wasmexport`) | `tinygo` on `PATH`; call `_initialize()` before use |
+| `.wasm.c` | C | `clang` (or `zig cc`) on `PATH` |
+| `.wasm.mbt` | MoonBit (every top-level `pub fn` is exported) | `moon` on `PATH` |
+
+AssemblyScript is installed per project rather than bundled because its optimizer (Binaryen) is about 100 MB. If a toolchain is missing, the error page says what to install.
+
+```js
+const { instance } = await WebAssembly.instantiateStreaming(fetch("/add.wasm"))
+instance.exports.add(2, 3)
+```
 
 ## Use Harp as a library
 
