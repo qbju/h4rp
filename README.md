@@ -88,7 +88,7 @@ Inline source maps are enabled by default for development requests. Use `--no-so
 - **Local only.** The server listens on `127.0.0.1`. Pass `-H 0.0.0.0` to open it to your network.
 - **Hidden files.** Dotfiles and dot-directories (`.env`, `.DS_Store`, …) are never served (404) or copied into a build. `.well-known/` is the exception.
 - **Symlinks.** A symlink that resolves outside the project is not served (404) or copied. Use `--follow-symlinks` to allow it, or `--deny-symlinks` to refuse all symlinks.
-- **Sources.** Template, stylesheet, script, and WebAssembly sources and `_` files are never served.
+- **Sources.** Template, stylesheet, script, and WebAssembly sources (including helper files such as `util.zig` and `helper.h`) and `_` files are never served.
 - **Not a sanitizer.** Markdown and Djot output keeps raw HTML (including `<script>`), so only build content you trust.
 - **No type checking.** TypeScript is transpiled, not type-checked. Run `tsc --noEmit` alongside h4rp to catch type errors.
 
@@ -170,7 +170,9 @@ Turn them on in `harp.json`. Both are generated in the development server and in
 
 ## WebAssembly
 
-WebAssembly sources use Harp's alternate-extension convention: `name.wasm.<lang>` compiles to `name.wasm` (and a plain `name.wat` works too). Sources are never served or copied, and `.wasm` responses are sent as `application/wasm`.
+WebAssembly sources use Harp's alternate-extension convention: `name.wasm.<lang>` compiles to `name.wasm` (and a plain `name.wat` works too). Sources are never served or copied, and `.wasm` responses are sent as `application/wasm`. Files they pull in are protected the same way by extension: `.zig`, `.rs`, `.go`, `.mbt`, `.c`, `.h`, and `.wat` are never served or copied anywhere in the project (so `util.zig` or `helper.h` stays private). To publish one of these as a download, give it another extension (`hello.c.txt`). AssemblyScript helpers are `.ts` files, which are compiled to JavaScript like any other TypeScript; name them `_util.ts` to keep them out of the site.
+
+The development server caches each result and reuses it until a file with one of those extensions (or `.ts`) changes anywhere in the project outside `node_modules`, so imported files are picked up too. Requests that arrive while a source is compiling share that one compile. Builds always compile fresh.
 
 | Source | Language | Needs |
 | --- | --- | --- |
